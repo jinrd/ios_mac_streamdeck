@@ -51,12 +51,23 @@ struct ContentView: View {
         MacroButton(titleKey: "btn_calc", fallbackTitle: "계산기", icon: "number.circle.fill", actionType: "app", target: "Calculator", color: .orange)
     ]
     
+    // 📝 화면에 표시할 사이트 전용 버튼 리스트입니다.
+    let siteButtons: [MacroButton] = [
+        MacroButton(titleKey: "btn_youtube", fallbackTitle: "유튜브", icon: "play.rectangle.fill", actionType: "command", target: "open https://youtube.com", color: .red),
+        MacroButton(titleKey: "btn_google", fallbackTitle: "구글", icon: "magnifyingglass.circle.fill", actionType: "command", target: "open https://google.com", color: .blue),
+        MacroButton(titleKey: "btn_naver", fallbackTitle: "네이버", icon: "n.square.fill", actionType: "command", target: "open https://naver.com", color: .green),
+        MacroButton(titleKey: "btn_gemini", fallbackTitle: "Gemini ✨", icon: "sparkles", actionType: "command", target: "open https://gemini.google.com", color: .indigo),
+        MacroButton(titleKey: "btn_chzzk", fallbackTitle: "치지직", icon: "gamecontroller.fill", actionType: "command", target: "open https://chzzk.naver.com", color: .mint),
+        MacroButton(titleKey: "btn_netflix", fallbackTitle: "넷플릭스", icon: "play.tv.fill", actionType: "command", target: "open https://netflix.com", color: .red),
+        MacroButton(titleKey: "btn_coupang", fallbackTitle: "쿠팡플레이", icon: "play.circle.fill", actionType: "command", target: "open https://coupangplay.com", color: .blue),
+        MacroButton(titleKey: "btn_danawa", fallbackTitle: "다나와", icon: "cart.fill", actionType: "command", target: "open https://danawa.com", color: .orange)
+    ]
+    
     // 📝 화면에 표시할 터미널 전용(특수 명령어) 버튼 리스트입니다.
     let commandButtons: [MacroButton] = [
         MacroButton(titleKey: "btn_kill_3000", fallbackTitle: "3000포트 킬", icon: "bolt.fill", actionType: "command", target: "lsof -ti:3000 | xargs kill -9", color: .red),
         MacroButton(titleKey: "btn_sleep", fallbackTitle: "화면 끄기", icon: "moon.fill", actionType: "command", target: "pmset displaysleepnow", color: .indigo),
-        MacroButton(titleKey: "btn_say", fallbackTitle: "소리치기", icon: "megaphone.fill", actionType: "command", target: "say '코딩 그만하고 빨리 자세요'", color: .pink),
-        MacroButton(titleKey: "btn_youtube", fallbackTitle: "유튜브 열기", icon: "play.rectangle.fill", actionType: "command", target: "open https://youtube.com", color: .red)
+        MacroButton(titleKey: "btn_say", fallbackTitle: "소리치기", icon: "megaphone.fill", actionType: "command", target: "say '코딩 그만하고 빨리 자세요'", color: .pink)
     ]
     
     // var body: some View: 뷰(View)의 필수 요소인 body(본문)입니다. 화면에 그려질 내용들이 들어갑니다.
@@ -64,95 +75,117 @@ struct ContentView: View {
         // NavigationView: 상단 타이틀 바를 만들어주는 네비게이션 껍데기입니다.
         NavigationView {
             
-            // ZStack: 요소들을 앞뒤 샌드위치처럼 겹치게 쌓아주는 뷰입니다.
             ZStack {
-                // 맨 바닥에 깔리는 배경색입니다.
                 Color(UIColor.systemGroupedBackground).ignoresSafeArea()
                 
-                // ScrollView: 내용물이 화면 밖으로 넘치면 위아래로 스크롤할 수 있게 해줍니다.
                 ScrollView {
-                    
-                    // VStack: 요소들을 위아래로 쌓는데, spacing(24)로 널찍하게 띄워줍니다.
-                    VStack(spacing: 24) {
+                    VStack(spacing: 16) {
                         
-                        // ==========================================
-                        // [섹션 1] 내 맥북 앱 모음
-                        // ==========================================
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("💻 내 맥북 앱 모음")
-                                .font(.title2).bold()
-                                .foregroundColor(.primary)
-                                .padding(.horizontal) // 제목 양옆에 약간의 여백
-                            
-                            // 앱 전용 바둑판 (LazyVGrid)
-                            LazyVGrid(columns: columns, spacing: 16) {
-                                ForEach(appButtons) { button in
-                                    MacroButtonView(button: button) {
-                                        let generator = UIImpactFeedbackGenerator(style: .heavy)
-                                        generator.prepare()
-                                        generator.impactOccurred() 
-                                        networkManager.executeAction(type: button.actionType, target: button.target)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal) // 바둑판 전체 양옆 여백
+                        // [앱 실행] 카테고리 카드
+                        NavigationLink(destination: CategoryDetailView(title: "💻 앱 실행", buttons: appButtons, networkManager: networkManager)) {
+                            CategoryCardView(icon: "app.badge.fill", title: "앱 실행", subtitle: "맥북에 설치된 프로그램 열기", color: .blue)
                         }
                         
-                        // ==========================================
-                        // [섹션 2] 특수 명령어 (재미용)
-                        // ==========================================
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("🔥 특수 명령어 (재미용)")
-                                .font(.title2).bold()
-                                .foregroundColor(.primary)
-                                .padding(.horizontal)
-                            
-                            // 명령어 전용 바둑판 (LazyVGrid)
-                            LazyVGrid(columns: columns, spacing: 16) {
-                                ForEach(commandButtons) { button in
-                                    MacroButtonView(button: button) {
-                                        let generator = UIImpactFeedbackGenerator(style: .heavy)
-                                        generator.prepare()
-                                        generator.impactOccurred() 
-                                        networkManager.executeAction(type: button.actionType, target: button.target)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
+                        // [사이트 열기] 카테고리 카드
+                        NavigationLink(destination: CategoryDetailView(title: "🌐 사이트 열기", buttons: siteButtons, networkManager: networkManager)) {
+                            CategoryCardView(icon: "safari.fill", title: "사이트 열기", subtitle: "자주 가는 웹사이트 바로가기", color: .green)
+                        }
+                        
+                        // [터미널 명령어] 카테고리 카드
+                        NavigationLink(destination: CategoryDetailView(title: "🔥 터미널 명령어", buttons: commandButtons, networkManager: networkManager)) {
+                            CategoryCardView(icon: "terminal.fill", title: "터미널 명령어", subtitle: "맥북 시스템 제어 및 특수 기능", color: .orange)
                         }
                         
                     }
-                    // 전체 리스트의 위아래 가장자리에 넉넉한 여백을 줍니다.
-                    .padding(.vertical) 
+                    .padding()
                 }
             }
-            // .navigationTitle: 네비게이션 상단에 굵고 큰 제목을 박아 넣습니다.
-            .navigationTitle("DevDeck") 
-            // .toolbar: 제목 옆이나 아래에 아이템을 꽂아넣을 수 있는 빈 공간(툴바)입니다.
-            .toolbar { 
-                // ToolbarItem: 툴바 안의 개별 아이템입니다.
-                // placement: .navigationBarTrailing : 아이템을 "네비게이션 바의 맨 오른쪽(Trailing)"에 배치하라는 뜻입니다.
+            .navigationTitle("DevDeck")
+            .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    // HStack: 요소들을 좌우(가로)로 나란히 기차처럼 한 줄로 쌓습니다.
                     HStack {
-                        // Circle(): 동그란 원형 도형을 그립니다.
-                        // .fill: 원형 도형 안을 색칠합니다.
-                        // 조건 ? A : B -> 조건이 참이면 A색, 거짓이면 B색으로 칠하는 삼항 연산자입니다.
                         Circle()
                             .fill(networkManager.isConnected ? Color.green : Color.red)
-                            .frame(width: 12, height: 12) // 원의 너비와 높이를 12로 고정
-                        
+                            .frame(width: 12, height: 12)
                         Text(networkManager.isConnected ? "Online" : "Offline")
-                            .font(.caption) // 글씨 크기를 아주 작은 '캡션' 사이즈로 줄임
-                            .foregroundColor(.secondary) // 글씨 색상을 회색톤(보조색)으로 흐리게 만듦
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                     }
                 }
             }
         }
-        // .onAppear: 화면이 유저의 눈에 "짠! 하고 나타나는 순간"에 발동하는 자동 이벤트입니다.
         .onAppear {
-            networkManager.checkServerStatus() // 켜자마자 서버가 살아있는지 검사!
+            networkManager.checkServerStatus()
         }
+    }
+}
+
+// MARK: - 카테고리 카드 디자인
+struct CategoryCardView: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    let color: Color
+    
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: icon)
+                .font(.system(size: 30))
+                .foregroundColor(color)
+                .frame(width: 50, height: 50)
+                .background(color.opacity(0.1))
+                .cornerRadius(12)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundColor(.primary)
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .foregroundColor(.gray)
+        }
+        .padding()
+        .background(Color(UIColor.secondarySystemGroupedBackground))
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
+    }
+}
+
+// MARK: - 카테고리별 세부 화면 (그리드)
+struct CategoryDetailView: View {
+    let title: String
+    let buttons: [MacroButton]
+    @ObservedObject var networkManager: NetworkManager
+    
+    let columns = [
+        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16)
+    ]
+    
+    var body: some View {
+        ZStack {
+            Color(UIColor.systemGroupedBackground).ignoresSafeArea()
+            
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(buttons) { button in
+                        MacroButtonView(button: button) {
+                            let generator = UIImpactFeedbackGenerator(style: .heavy)
+                            generator.prepare()
+                            generator.impactOccurred()
+                            networkManager.executeAction(type: button.actionType, target: button.target)
+                        }
+                    }
+                }
+                .padding()
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
